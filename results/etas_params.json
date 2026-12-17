@@ -1,0 +1,71 @@
+{
+  "model": "space-time ETAS (see src/etas.py)",
+  "mc": 3.2,
+  "time_cut_days": 1000.0,
+  "distance_cut_km": 300.0,
+  "background": {
+    "bandwidth_km": 20.0,
+    "uniform_floor": 0.02,
+    "source": "Gardner-Knopoff mainshocks of the fit period, declustering run on the catalog cut at the fit end"
+  },
+  "fits": {
+    "train": {
+      "target_window": [
+        "2005-01-01",
+        "2016-01-01"
+      ],
+      "n_target_events": 15739,
+      "n_trigger_events": 19249,
+      "n_pairs": 16594357,
+      "n_background_mainshocks": 5802,
+      "params": {
+        "mu": 1.3405236130159544,
+        "K": 0.40000108363603465,
+        "alpha": 1.2336593549197936,
+        "c": 0.00708495817159602,
+        "p": 0.9773459852013511,
+        "D": 10.701729061821235,
+        "q": 1.946176262434935,
+        "gamma": 0.6578958315222203
+      },
+      "loglik": -166673.1603073876,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_iter": 41,
+      "n_eval": 46,
+      "fit_seconds": 18.3,
+      "b_value": 1.2947598334375687,
+      "branching_ratio": 0.682362665873602,
+      "expected_background_fraction": 0.34213630811900936
+    },
+    "train_valid": {
+      "target_window": [
+        "2005-01-01",
+        "2020-01-01"
+      ],
+      "n_target_events": 18415,
+      "n_trigger_events": 21925,
+      "n_pairs": 18174608,
+      "n_background_mainshocks": 6795,
+      "params": {
+        "mu": 1.1252150546350888,
+        "K": 0.40257845576861734,
+        "alpha": 1.1923033990738376,
+        "c": 0.0062552184228006034,
+        "p": 0.973156589118267,
+        "D": 9.336554668043107,
+        "q": 1.858834915240905,
+        "gamma": 0.5077858782178555
+      },
+      "loglik": -195836.454574043,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_iter": 34,
+      "n_eval": 38,
+      "fit_seconds": 16.6,
+      "b_value": 1.2357986702178587,
+      "branching_ratio": 0.6929168749314892,
+      "expected_background_fraction": 0.3347232185333161
+    }
+  }
+}

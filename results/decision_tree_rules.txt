@@ -1,0 +1,150 @@
+=== Selected tree, target y (all M>=4 (raw)), params {'max_depth': 3, 'min_samples_leaf': 100}, fit on train+valid ===
+depth=3, leaves=8; 'class: 1' means P(event) >= 0.5 - read the leaf forecasts below instead.
+
+|--- benioff365_log <= 5.9556
+|   |--- clim_prob <= 0.0067
+|   |   |--- benioff365_log <= 5.4013
+|   |   |   |--- class: 0
+|   |   |--- benioff365_log >  5.4013
+|   |   |   |--- class: 0
+|   |--- clim_prob >  0.0067
+|   |   |--- benioff_accel <= 1.2343
+|   |   |   |--- class: 0
+|   |   |--- benioff_accel >  1.2343
+|   |   |   |--- class: 0
+|--- benioff365_log >  5.9556
+|   |--- n30 <= 6.5000
+|   |   |--- clim_prob <= 0.0433
+|   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0433
+|   |   |   |--- class: 0
+|   |--- n30 >  6.5000
+|   |   |--- benioff30_log <= 6.6070
+|   |   |   |--- class: 0
+|   |   |--- benioff30_log >  6.6070
+|   |   |   |--- class: 0
+
+Leaf forecasts (positive fraction on train+valid) vs observed test frequency:
+      n_fit  forecast  n_test  observed_test
+leaf                                        
+3     35675    0.0024   18306         0.0027
+4     11698    0.0054    2490         0.0100
+6     21384    0.0087   12583         0.0112
+7      5227    0.0159    2319         0.0194
+10    23074    0.0186    7727         0.0206
+11     7676    0.0461    5054         0.0558
+13     1249    0.0953     488         0.1721
+14      233    0.3991     265         0.4491
+Test-weighted mean |forecast - observed| over leaves: 0.0035
+
+(Readable depth-3 tree for target y = the selected tree above.)
+
+=== Selected tree, target y_main (M>=4 mainshocks (declustered)), params {'max_depth': 4, 'min_samples_leaf': 1000}, fit on train+valid ===
+depth=4, leaves=16; 'class: 1' means P(event) >= 0.5 - read the leaf forecasts below instead.
+
+|--- clim_prob <= 0.0067
+|   |--- benioff365_log <= 5.5508
+|   |   |--- clim_prob <= 0.0005
+|   |   |   |--- b_long <= 1.2664
+|   |   |   |   |--- class: 0
+|   |   |   |--- b_long >  1.2664
+|   |   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0005
+|   |   |   |--- clim_prob <= 0.0040
+|   |   |   |   |--- class: 0
+|   |   |   |--- clim_prob >  0.0040
+|   |   |   |   |--- class: 0
+|   |--- benioff365_log >  5.5508
+|   |   |--- clim_prob <= 0.0035
+|   |   |   |--- benioff_accel <= 0.4906
+|   |   |   |   |--- class: 0
+|   |   |   |--- benioff_accel >  0.4906
+|   |   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0035
+|   |   |   |--- clim_prob <= 0.0040
+|   |   |   |   |--- class: 0
+|   |   |   |--- clim_prob >  0.0040
+|   |   |   |   |--- class: 0
+|--- clim_prob >  0.0067
+|   |--- n365 <= 5.5000
+|   |   |--- benioff_accel <= 2.7577
+|   |   |   |--- b_long <= 0.8545
+|   |   |   |   |--- class: 0
+|   |   |   |--- b_long >  0.8545
+|   |   |   |   |--- class: 0
+|   |   |--- benioff_accel >  2.7577
+|   |   |   |--- mean_mag365 <= 3.5225
+|   |   |   |   |--- class: 0
+|   |   |   |--- mean_mag365 >  3.5225
+|   |   |   |   |--- class: 0
+|   |--- n365 >  5.5000
+|   |   |--- clim_prob <= 0.0536
+|   |   |   |--- b_value <= 1.2987
+|   |   |   |   |--- class: 0
+|   |   |   |--- b_value >  1.2987
+|   |   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0536
+|   |   |   |--- delta_b <= -0.1708
+|   |   |   |   |--- class: 0
+|   |   |   |--- delta_b >  -0.1708
+|   |   |   |   |--- class: 0
+
+Leaf forecasts (positive fraction on train+valid) vs observed test frequency:
+      n_fit  forecast  n_test  observed_test
+leaf                                        
+14     1217    0.0000     381         0.0052
+7     24372    0.0015   13975         0.0018
+5      7041    0.0030       0            NaN
+8      6583    0.0038    5033         0.0054
+15     3738    0.0051    1701         0.0053
+11     3736    0.0054     563         0.0036
+23     1005    0.0060     841         0.0083
+20    17853    0.0066   10327         0.0091
+4      1514    0.0079       0            NaN
+27    15548    0.0118     211         0.0095
+12     1723    0.0133      84         0.0000
+19     1446    0.0138    3316         0.0084
+22     1545    0.0175     769         0.0130
+26    12666    0.0182    7617         0.0165
+30     4836    0.0244    4389         0.0237
+29     1393    0.0431      25         0.0000
+Test-weighted mean |forecast - observed| over leaves: 0.0017
+
+=== Readable tree (max_depth=3), target y_main, min_samples_leaf=1000, fit on train+valid ===
+depth=3, leaves=8; 'class: 1' means P(event) >= 0.5 - read the leaf forecasts below instead.
+
+|--- clim_prob <= 0.0067
+|   |--- benioff365_log <= 5.5508
+|   |   |--- clim_prob <= 0.0005
+|   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0005
+|   |   |   |--- class: 0
+|   |--- benioff365_log >  5.5508
+|   |   |--- clim_prob <= 0.0035
+|   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0035
+|   |   |   |--- class: 0
+|--- clim_prob >  0.0067
+|   |--- n365 <= 5.5000
+|   |   |--- benioff_accel <= 2.7577
+|   |   |   |--- class: 0
+|   |   |--- benioff_accel >  2.7577
+|   |   |   |--- class: 0
+|   |--- n365 >  5.5000
+|   |   |--- clim_prob <= 0.0536
+|   |   |   |--- class: 0
+|   |   |--- clim_prob >  0.0536
+|   |   |   |--- class: 0
+
+Leaf forecasts (positive fraction on train+valid) vs observed test frequency:
+      n_fit  forecast  n_test  observed_test
+leaf                                        
+4     30955    0.0020   19008         0.0027
+7      4955    0.0038    2082         0.0053
+3      8555    0.0039       0            NaN
+10    19299    0.0071   13643         0.0089
+6      5459    0.0079     647         0.0031
+11     2550    0.0129    1610         0.0106
+13    28214    0.0147    7828         0.0164
+14     6229    0.0286    4414         0.0236
+Test-weighted mean |forecast - observed| over leaves: 0.0017

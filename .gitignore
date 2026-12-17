@@ -1,0 +1,14 @@
+# Data (reproducible with src/01_download_data.py)
+data/
+
+# Environment
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Personal notes and reference material (not part of the repository)
+notlar/
+papers/
+PROJE_TANIMI.md
+proje_makaleleri.md

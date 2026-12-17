@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs the whole pipeline. Skips the download if the raw data already exists.
+set -euo pipefail
+cd "$(dirname "$0")/src"
+PY=../.venv/bin/python
+
+if [[ ! -f ../data/raw/catalog_emsc.csv || ! -f ../data/raw/catalog_usgs.csv ]]; then
+  $PY 01_download_data.py
+fi
+$PY 02_clean_eda.py
+$PY 03_build_table.py
+$PY -m pytest test_leakage.py -q

@@ -78,7 +78,7 @@ on the validation period (2016–2019) before the test set was evaluated.
 - **Without aftershocks the skill disappears.** After Gardner-Knopoff declustering, with the
   target restricted to M ≥ 4 mainshocks, the test BSS is −0.002 (logistic regression) and
   0.000 (gradient boosting). On quiet cell-weeks (no M ≥ 4 in the cell for 30 days and no
-  events in the neighbouring cells) the BSS is 0.005.
+  M ≥ 3.2 events in the 8 neighbouring cells for 30 days) the BSS is 0.005.
 - **Kahramanmaraş, 6 February 2023:** the forecast issued about one hour before the Mw 7.8
   mainshock gave its cell 1.6% (climatology 1.8%, rank 33 of 136 cells). One week later the
   same cell was forecast at 85%, and M ≥ 4 events followed in 6 of the next 7 weeks.

@@ -31,9 +31,11 @@ or step by step (from `src/`):
 | `05_train_models.py` | Logistic regression and LightGBM, hyperparameters chosen on validation | `results/validation_results.csv`, `results/selected_params.json` |
 | `06_leakage_knn.py` | KNN with a random split vs a time split | `results/leakage_knn.csv` |
 | `07_final_test.py` | Final evaluation on the test period with the frozen models (run once) | `results/test_results.csv` |
+| `08_case_study.py` | Forecasts around the 6 February 2023 Kahramanmaraş earthquakes | `results/figures/09_*`, `results/kahramanmaras_weeks.csv` |
+| `09_declustered.py` | Gardner-Knopoff declustering; skill on mainshocks only and on quiet weeks | `results/declustered_results.csv` |
 
 `evaluation.py` holds the time split, the climatology reference and all metrics; `models.py`
-holds the model definitions.
+holds the model definitions; `declustering.py` the Gardner-Knopoff window method.
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
 `src/config.py`.
@@ -73,5 +75,12 @@ on the validation period (2016–2019) before the test set was evaluated.
   mainly because earthquakes cluster in time (aftershocks).
 - Logistic regression is as good as gradient boosting. On validation the best LightGBM
   setting uses single-split trees (an additive model without feature interactions).
+- **Without aftershocks the skill disappears.** After Gardner-Knopoff declustering, with the
+  target restricted to M ≥ 4 mainshocks, the test BSS is −0.002 (logistic regression) and
+  0.000 (gradient boosting). On quiet cell-weeks (no M ≥ 4 in the cell for 30 days and no
+  events in the neighbouring cells) the BSS is 0.005.
+- **Kahramanmaraş, 6 February 2023:** the forecast issued about one hour before the Mw 7.8
+  mainshock gave its cell 1.6% (climatology 1.8%, rank 33 of 136 cells). One week later the
+  same cell was forecast at 85%, and M ≥ 4 events followed in 6 of the next 7 weeks.
 - Leakage experiment: a random split inflates the PR-AUC of KNN with small k by up to
   ~50%, but makes little difference for large k (`results/figures/07_leakage_knn.png`).

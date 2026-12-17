@@ -13,4 +13,6 @@ $PY 04_baselines.py
 $PY 05_train_models.py
 $PY 06_leakage_knn.py
 $PY 07_final_test.py
-$PY -m pytest test_leakage.py test_metrics.py -q
+$PY 08_case_study.py
+$PY 09_declustered.py
+$PY -m pytest test_leakage.py test_metrics.py test_declustering.py -q

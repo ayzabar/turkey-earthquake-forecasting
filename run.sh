@@ -9,4 +9,5 @@ if [[ ! -f ../data/raw/catalog_emsc.csv || ! -f ../data/raw/catalog_usgs.csv ]];
 fi
 $PY 02_clean_eda.py
 $PY 03_build_table.py
-$PY -m pytest test_leakage.py -q
+$PY 04_baselines.py
+$PY -m pytest test_leakage.py test_metrics.py -q

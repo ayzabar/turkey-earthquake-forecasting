@@ -27,11 +27,14 @@ or step by step (from `src/`):
 | `01_download_data.py` | Downloads the raw catalog from the USGS and EMSC FDSN services | `data/raw/` |
 | `02_clean_eda.py` | Cleaning, map, Gutenberg-Richter plot, magnitude of completeness (Mc) | `data/processed/catalog_clean.parquet`, `results/` |
 | `03_build_table.py` | Cell × week table, features, target | `data/processed/table.parquet` |
+| `04_baselines.py` | Constant-rate and climatology baselines on the validation period | `results/validation_baselines.csv` |
+
+`evaluation.py` holds the time split, the climatology reference and all metrics.
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
 `src/config.py`.
 
-Leakage test: `.venv/bin/python -m pytest src/test_leakage.py -q`
+Tests (feature leakage, metrics, split): `cd src && ../.venv/bin/python -m pytest -q`
 
 ## Data
 

@@ -28,8 +28,12 @@ or step by step (from `src/`):
 | `02_clean_eda.py` | Cleaning, map, Gutenberg-Richter plot, magnitude of completeness (Mc) | `data/processed/catalog_clean.parquet`, `results/` |
 | `03_build_table.py` | Cell × week table, features, target | `data/processed/table.parquet` |
 | `04_baselines.py` | Constant-rate and climatology baselines on the validation period | `results/validation_baselines.csv` |
+| `05_train_models.py` | Logistic regression and LightGBM, hyperparameters chosen on validation | `results/validation_results.csv`, `results/selected_params.json` |
+| `06_leakage_knn.py` | KNN with a random split vs a time split | `results/leakage_knn.csv` |
+| `07_final_test.py` | Final evaluation on the test period with the frozen models (run once) | `results/test_results.csv` |
 
-`evaluation.py` holds the time split, the climatology reference and all metrics.
+`evaluation.py` holds the time split, the climatology reference and all metrics; `models.py`
+holds the model definitions.
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
 `src/config.py`.
@@ -53,3 +57,21 @@ Tests (feature leakage, metrics, split): `cd src && ../.venv/bin/python -m pytes
 - Time-based split only: train 2005–2015, validation 2016–2019, test 2020 onwards.
 - Metrics: Brier skill score against climatology, ROC-AUC, PR-AUC, reliability diagram.
   Accuracy is not reported (a model that always says "no earthquake" scores ~98.5%).
+
+## Results (stage 1)
+
+Test period 2020 – December 2026 (49,232 cell-weeks, 1.84% positive). Models were frozen
+on the validation period (2016–2019) before the test set was evaluated.
+
+| Model | Brier skill score | ROC-AUC | PR-AUC |
+|---|---|---|---|
+| Climatology | 0 (reference) | 0.749 | 0.046 |
+| Logistic regression | 0.098 | 0.828 | 0.221 |
+| Gradient boosting (LightGBM) | 0.095 | 0.828 | 0.213 |
+
+- Models using recent seismicity clearly beat the time-independent climatology,
+  mainly because earthquakes cluster in time (aftershocks).
+- Logistic regression is as good as gradient boosting. On validation the best LightGBM
+  setting uses single-split trees (an additive model without feature interactions).
+- Leakage experiment: a random split inflates the PR-AUC of KNN with small k by up to
+  ~50%, but makes little difference for large k (`results/figures/07_leakage_knn.png`).

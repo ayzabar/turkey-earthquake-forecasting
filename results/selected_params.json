@@ -1,0 +1,13 @@
+{
+  "Logistic regression": {
+    "C": 0.1
+  },
+  "Gradient boosting": {
+    "n_estimators": 600,
+    "learning_rate": 0.02,
+    "num_leaves": 2,
+    "min_child_samples": 500,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  }
+}

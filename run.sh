@@ -10,4 +10,7 @@ fi
 $PY 02_clean_eda.py
 $PY 03_build_table.py
 $PY 04_baselines.py
+$PY 05_train_models.py
+$PY 06_leakage_knn.py
+$PY 07_final_test.py
 $PY -m pytest test_leakage.py test_metrics.py -q

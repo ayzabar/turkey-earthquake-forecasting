@@ -1,11 +1,54 @@
 # Probabilistic Earthquake Forecasting for Turkey
 
 **Research question:** To what extent are earthquakes predictable? How much real forecasting
-skill do machine learning models have over simple statistical baselines on the Turkish
-earthquake catalog?
+skill do machine learning models have over simple statistical baselines and over the
+standard physics-based model (ETAS) on the Turkish earthquake catalog?
 
-**Task:** Turkey is divided into 1°×1° cells. For every cell and every week, the model
-forecasts the probability of at least one M ≥ 4.0 earthquake in the cell within the next 7 days.
+**Task:** Turkey is divided into 1°×1° cells. Every Monday, for every cell, each model
+forecasts the probability of at least one M ≥ 4.0 earthquake in the cell within the next
+7 days, using only earthquakes that happened before the forecast time.
+
+## Main findings
+
+Test period 2020 – December 2026 (49,232 cell-weeks, 1.84% positive). All models were
+frozen on the validation period (2016–2019) before the test period was evaluated.
+95% intervals: block bootstrap over 4-week blocks, 1,000 resamples.
+
+| Model | Brier skill score vs climatology | ROC-AUC | PR-AUC |
+|---|---|---|---|
+| Climatology (time-independent) | 0 (reference) | 0.749 | 0.046 |
+| Logistic regression | 0.098 [0.064, 0.133] | 0.828 | 0.221 |
+| Gradient boosting (LightGBM) | 0.095 | 0.828 | 0.213 |
+| ETAS (physics-based) | 0.092 | 0.831 | 0.216 |
+| ETAS, recalibrated on 2016–2019 | 0.099 | 0.831 | 0.216 |
+| Hybrid: logistic regression features + ETAS | 0.106 | 0.831 | 0.223 |
+
+1. **There is a predictable part, and it is clustering.** Every model that uses recent
+   seismicity beats climatology clearly (about 0.95 bits of information gain per event).
+   The skill holds for M ≥ 3.5 and M ≥ 4.5 targets, 2° cells and a 30-day window
+   (`results/figures/14_robustness.png`).
+2. **Complex models do not win.** Logistic regression is as good as gradient boosting
+   (difference not significant); the best LightGBM setting uses single-split trees.
+   Machine learning matches ETAS but does not beat it in a meaningful way: once ETAS is
+   recalibrated the two are level, and adding ETAS to the logistic regression adds almost
+   nothing (+0.001 BSS, not significant). Both capture the same information: earthquakes
+   trigger earthquakes.
+3. **Mainshocks are not predictable from the catalog.** After Gardner-Knopoff
+   declustering, with only M ≥ 4 mainshocks as the target, no model is distinguishable
+   from climatology (gradient boosting BSS 0.000 [−0.001, 0.001]). Features proposed as
+   precursors in the literature (b-value, Benioff strain, seismic quiescence) do not help.
+4. **Kahramanmaraş, 6 February 2023.** The forecast issued about one hour before the
+   Mw 7.8 mainshock gave its cell 1.6% (climatology 1.8%, rank 33 of 136 cells); one week
+   later the cell was at 85%, and M ≥ 4 events followed in 6 of the next 7 weeks. Over all
+   15 M ≥ 6 mainshocks of the test period, good ranks come only from cells that were
+   already active; in quiet cells the rank is close to random
+   (`results/kahramanmaras_extended.csv`).
+
+**Caveats.** About half of the test skill comes from 2023 (the Kahramanmaraş sequence);
+without 2023 the logistic regression BSS is 0.063, and it is positive in every test year.
+The EMSC catalog changes its dominant magnitude type from MD to ML around 2011, which
+shifts small magnitudes. This explains most of the models' under-forecasting on the test
+period but changes none of the conclusions above (`results/homogeneity_results.csv`).
 
 ## Setup
 
@@ -20,67 +63,70 @@ uv pip install --python .venv/bin/python -r requirements.txt
 ./run.sh
 ```
 
-or step by step (from `src/`):
-
-| Script | What it does | Output |
-|---|---|---|
-| `01_download_data.py` | Downloads the raw catalog from the USGS and EMSC FDSN services | `data/raw/` |
-| `02_clean_eda.py` | Cleaning, map, Gutenberg-Richter plot, magnitude of completeness (Mc) | `data/processed/catalog_clean.parquet`, `results/` |
-| `03_build_table.py` | Cell × week table, features, target | `data/processed/table.parquet` |
-| `04_baselines.py` | Constant-rate and climatology baselines on the validation period | `results/validation_baselines.csv` |
-| `05_train_models.py` | Logistic regression and LightGBM, hyperparameters chosen on validation | `results/validation_results.csv`, `results/selected_params.json` |
-| `06_leakage_knn.py` | KNN with a random split vs a time split | `results/leakage_knn.csv` |
-| `07_final_test.py` | Final evaluation on the test period with the frozen models (run once) | `results/test_results.csv` |
-| `08_case_study.py` | Forecasts around the 6 February 2023 Kahramanmaraş earthquakes | `results/figures/09_*`, `results/kahramanmaras_weeks.csv` |
-| `09_declustered.py` | Gardner-Knopoff declustering; skill on mainshocks only and on quiet weeks | `results/declustered_results.csv` |
-
-`evaluation.py` holds the time split, the climatology reference and all metrics; `models.py`
-holds the model definitions; `declustering.py` the Gardner-Knopoff window method.
+runs everything (about 10 minutes; the raw catalog is downloaded on the first run).
+Tests (feature leakage, metrics, split, declustering, ETAS, extra features):
+`cd src && ../.venv/bin/python -m pytest -q`
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
 `src/config.py`.
 
-Tests (feature leakage, metrics, split): `cd src && ../.venv/bin/python -m pytest -q`
+| Script | What it does | Main output |
+|---|---|---|
+| `01_download_data.py` | Downloads the raw catalog from the EMSC and USGS FDSN services | `data/raw/` |
+| `02_clean_eda.py` | Cleaning, map, Gutenberg-Richter plot, magnitude of completeness | `results/figures/01–04_*` |
+| `03_build_table.py` | Cell × week table, features, target | `data/processed/table.parquet` |
+| `04_baselines.py` | Constant-rate and climatology baselines on validation | `results/validation_baselines.csv` |
+| `05_train_models.py` | Logistic regression and LightGBM, hyperparameters chosen on validation | `results/selected_params.json` |
+| `06_leakage_knn.py` | KNN with a random split vs a time split | `results/leakage_knn.csv` |
+| `07_final_test.py` | Final evaluation on the test period with the frozen models | `results/test_results.csv` |
+| `08_case_study.py` | Forecasts around the 6 February 2023 Kahramanmaraş earthquakes | `results/figures/09_*` |
+| `09_declustered.py` | Gardner-Knopoff declustering; skill on mainshocks and on quiet weeks | `results/declustered_results.csv` |
+| `10_etas.py` | Space-time ETAS model: maximum-likelihood fit and weekly forecasts | `results/etas_results.csv` |
+| `11_evaluation_extended.py` | Molchan diagrams, information gain, block bootstrap intervals | `results/bootstrap_ci.csv` |
+| `12_extended_features.py` | b-value, Benioff strain and quiescence features; importance; entropy decision tree | `results/extended_features_results.csv` |
+| `13_robustness.py` | Other thresholds, cell size and window; leakage with overlapping targets | `results/robustness_results.csv` |
+| `14_hybrid.py` | ETAS recalibration and ETAS + machine learning hybrids, fitted on validation | `results/hybrid_results.csv` |
+| `15_case_study_extended.py` | Weekly map sequence, all M ≥ 6 mainshocks of the test period, aftershock tracking | `results/kahramanmaras_extended.csv` |
+| `16_catalog_homogeneity.py` | MD → ML magnitude change and sensitivity of the results to it | `results/homogeneity_results.csv` |
+
+Modules: `evaluation.py` (time split, climatology, metrics), `models.py` (model
+definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `metrics_extra.py`
+(Molchan, information gain, block bootstrap), `features_extra.py` (extra features).
 
 ## Data
 
 - **Source:** [EMSC](https://www.seismicportal.eu/fdsn-wsevent.html) FDSN event service
   (includes contributions from AFAD and KOERI). The USGS ComCat catalog is downloaded for
-  comparison only: its completeness magnitude for Turkey is 4.2–4.7 after 2009, which is
-  too high for an M ≥ 4 target.
-- AFAD's public API only returns the most recent few days, so it cannot be used to rebuild
-  the historical catalog from a script.
+  comparison only: its completeness magnitude for Turkey is 4.2–4.7 after 2009, too high
+  for an M ≥ 4 target. AFAD's public API only returns the most recent few days, so it
+  cannot be used to rebuild the historical catalog from a script.
 - **Region:** 35–43°N, 25–45°E. **Period:** 2000 – December 2026.
-- **Magnitude of completeness:** Mc = 3.2 (MAXC + 0.2, checked against b-value stability;
-  b = 1.10 above Mc). Feature counts use only events with M ≥ Mc.
+- **Magnitude of completeness:** Mc = 3.2 (MAXC + 0.2, checked against b-value stability).
+  Feature counts use only events with M ≥ Mc.
 
 ## Evaluation design
 
-- Time-based split only: train 2005–2015, validation 2016–2019, test 2020 onwards.
-- Metrics: Brier skill score against climatology, ROC-AUC, PR-AUC, reliability diagram.
-  Accuracy is not reported (a model that always says "no earthquake" scores ~98.5%).
+- **Time-based split only:** train 2005–2015, validation 2016–2019, test 2020 onwards. A row
+  belongs to a period only if its whole 7-day target window lies inside the period.
+  Hyperparameters are chosen on validation; the test period is used once.
+- **Metrics:** Brier skill score against climatology (main metric), ROC-AUC, PR-AUC,
+  reliability diagrams, Molchan diagrams, information gain per event. Accuracy is not
+  reported: a model that always says "no earthquake" scores about 98.5%.
+- **Uncertainty:** block bootstrap over weeks, because aftershock sequences make
+  neighbouring weeks dependent.
+- **Leakage:** features use only events strictly before the forecast time; unit tests check
+  that an earthquake at or after the forecast time does not change that week's features.
+  With overlapping 30-day targets, a random split inflates memorising models (KNN with
+  k = 1: ROC-AUC 0.63 vs 0.53), which the time split avoids
+  (`results/figures/14_leakage_overlap.png`).
+- **Quiet weeks:** no M ≥ 4 in the cell for 30 days and no M ≥ 3.2 events in the 8
+  neighbouring cells for 30 days; the BSS there is 0.005.
 
-## Results (stage 1)
+## Limitations
 
-Test period 2020 – December 2026 (49,232 cell-weeks, 1.84% positive). Models were frozen
-on the validation period (2016–2019) before the test set was evaluated.
-
-| Model | Brier skill score | ROC-AUC | PR-AUC |
-|---|---|---|---|
-| Climatology | 0 (reference) | 0.749 | 0.046 |
-| Logistic regression | 0.098 | 0.828 | 0.221 |
-| Gradient boosting (LightGBM) | 0.095 | 0.828 | 0.213 |
-
-- Models using recent seismicity clearly beat the time-independent climatology,
-  mainly because earthquakes cluster in time (aftershocks).
-- Logistic regression is as good as gradient boosting. On validation the best LightGBM
-  setting uses single-split trees (an additive model without feature interactions).
-- **Without aftershocks the skill disappears.** After Gardner-Knopoff declustering, with the
-  target restricted to M ≥ 4 mainshocks, the test BSS is −0.002 (logistic regression) and
-  0.000 (gradient boosting). On quiet cell-weeks (no M ≥ 4 in the cell for 30 days and no
-  M ≥ 3.2 events in the 8 neighbouring cells for 30 days) the BSS is 0.005.
-- **Kahramanmaraş, 6 February 2023:** the forecast issued about one hour before the Mw 7.8
-  mainshock gave its cell 1.6% (climatology 1.8%, rank 33 of 136 cells). One week later the
-  same cell was forecast at 85%, and M ≥ 4 events followed in 6 of the next 7 weeks.
-- Leakage experiment: a random split inflates the PR-AUC of KNN with small k by up to
-  ~50%, but makes little difference for large k (`results/figures/07_leakage_knn.png`).
+- Gardner-Knopoff windows were derived for California and do not account for rupture
+  length; the Mw 7.5 Elbistan event is labelled as a separate mainshock.
+- ETAS forecasts are first order (no aftershocks of aftershocks within the forecast week).
+- Magnitude types (MD, ML, mb, Mw) are treated as one scale; see `16_catalog_homogeneity.py`.
+- The test period is dominated by one sequence (Kahramanmaraş 2023), and there are only 15
+  M ≥ 6 mainshocks in it.

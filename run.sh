@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the whole pipeline (about 10 minutes). Skips the download if the raw data already exists.
+# Runs the whole pipeline (about 20 minutes). Skips the download if the raw data already exists.
 set -euo pipefail
 cd "$(dirname "$0")/src"
 PY=../.venv/bin/python
@@ -24,5 +24,10 @@ $PY 13_robustness.py
 $PY 14_hybrid.py
 $PY 15_case_study_extended.py
 $PY 16_catalog_homogeneity.py
-$PY 11_evaluation_extended.py      # again, so that the hybrid forecasts are included
+# Stage 3: walk-forward evaluation, neural networks, synthetic catalogs, California
+$PY 17_walk_forward.py
+$PY 18_neural.py
+$PY 19_synthetic_catalog.py
+$PY 20_california.py               # ETAS rows are reused; add --etas to refit (~15 min, ~9 GB RAM)
+$PY 11_evaluation_extended.py      # again, so that the hybrid and neural forecasts are included
 $PY -m pytest -q

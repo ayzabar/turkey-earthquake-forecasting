@@ -72,7 +72,9 @@ def neighbour_sum(a):
     return total - a
 
 
-def build_table(df: pd.DataFrame) -> pd.DataFrame:
+def build_table(df: pd.DataFrame, active_cells=None) -> pd.DataFrame:
+    """Cell x week table with features and target. active_cells: optional list of cell ids
+    to keep (default: cells with an M >= TARGET_MAG event before TEST_START in df)."""
     origin = pd.Timestamp(HISTORY_START)
     end = pd.Timestamp(DOWNLOAD_END)
     n_days = (end - origin).days
@@ -118,8 +120,10 @@ def build_table(df: pd.DataFrame) -> pd.DataFrame:
 
     # Active cells: cells with at least one M >= TARGET_MAG event before the test period.
     # (Chosen without looking at test data; removes cells with no seismicity at all.)
-    before = df[(df.time < TEST_START) & (df.mag >= TARGET_MAG - 1e-9)]
-    active = set(before.i_lat * n_lon + before.i_lon)
+    if active_cells is None:
+        before = df[(df.time < TEST_START) & (df.mag >= TARGET_MAG - 1e-9)]
+        active_cells = set(before.i_lat * n_lon + before.i_lon)
+    active = set(active_cells)
     return table[table.cell.isin(active)].reset_index(drop=True)
 
 

@@ -22,27 +22,44 @@ frozen on the validation period (2016–2019) before the test period was evaluat
 | ETAS (physics-based) | 0.092 | 0.831 | 0.216 |
 | ETAS, recalibrated on 2016–2019 | 0.099 | 0.831 | 0.216 |
 | Hybrid: logistic regression features + ETAS | 0.106 | 0.831 | 0.223 |
+| Neural network (MLP) on the same features | 0.080 | 0.827 | 0.221 |
+| Neural network on raw 52-week sequences | 0.069 | 0.825 | 0.204 |
 
 1. **There is a predictable part, and it is clustering.** Every model that uses recent
    seismicity beats climatology clearly (about 0.95 bits of information gain per event).
    The skill holds for M ≥ 3.5 and M ≥ 4.5 targets, 2° cells and a 30-day window
-   (`results/figures/14_robustness.png`).
+   (`results/figures/14_robustness.png`). With models refitted at the start of every year
+   (walk-forward, 2010–2026), logistic regression, gradient boosting and ETAS beat
+   climatology in all 17 years; pooled BSS 0.067 [0.047, 0.092], 0.049 without 2023.
 2. **Complex models do not win.** Logistic regression is as good as gradient boosting
    (difference not significant); the best LightGBM setting uses single-split trees.
    Machine learning matches ETAS but does not beat it in a meaningful way: once ETAS is
    recalibrated the two are level, and adding ETAS to the logistic regression adds almost
    nothing (+0.001 BSS, not significant). Both capture the same information: earthquakes
-   trigger earthquakes.
+   trigger earthquakes. Neural networks do worse than logistic regression: the larger
+   ones memorise the training period (training BSS 0.94, validation BSS −0.51), and a
+   network that learns its own features from raw weekly sequences is beaten by a linear
+   model on the same inputs.
 3. **Mainshocks are not predictable from the catalog.** After Gardner-Knopoff
    declustering, with only M ≥ 4 mainshocks as the target, no model is distinguishable
    from climatology (gradient boosting BSS 0.000 [−0.001, 0.001]). Features proposed as
    precursors in the literature (b-value, Benioff strain, seismic quiescence) do not help.
+   On synthetic ETAS catalogs, where mainshocks are unpredictable by construction, the same
+   pipeline also gives a mainshock BSS of about 0, which validates the test.
 4. **Kahramanmaraş, 6 February 2023.** The forecast issued about one hour before the
    Mw 7.8 mainshock gave its cell 1.6% (climatology 1.8%, rank 33 of 136 cells); one week
    later the cell was at 85%, and M ≥ 4 events followed in 6 of the next 7 weeks. Over all
    15 M ≥ 6 mainshocks of the test period, good ranks come only from cells that were
    already active; in quiet cells the rank is close to random
    (`results/kahramanmaras_extended.csv`).
+5. **The same three results hold in California** (ANSS catalog, Mc 2.4): logistic
+   regression BSS 0.047, gradient boosting 0.048, ETAS 0.042 on 2020–2026; mainshocks
+   |BSS| ≤ 0.003. The gain there is half as large and comes mostly from one sequence
+   (2020 Monte Cristo Range M6.5).
+6. **Real seismicity is more clustered than the fitted ETAS model.** In the real catalog a
+   cell with an M ≥ 4 event has a 9.3 times higher chance of another one the next week;
+   in catalogs simulated from the fitted ETAS parameters only about 4 times. ETAS still
+   forecasts well on real data because it conditions on the observed history.
 
 **Caveats.** About half of the test skill comes from 2023 (the Kahramanmaraş sequence);
 without 2023 the logistic regression BSS is 0.063, and it is positive in every test year.
@@ -63,8 +80,8 @@ uv pip install --python .venv/bin/python -r requirements.txt
 ./run.sh
 ```
 
-runs everything (about 10 minutes; the raw catalog is downloaded on the first run).
-Tests (feature leakage, metrics, split, declustering, ETAS, extra features):
+runs everything (about 20 minutes; the raw catalogs are downloaded on the first run).
+Tests (feature leakage, metrics, split, declustering, ETAS, ETAS simulation, extra features):
 `cd src && ../.venv/bin/python -m pytest -q`
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
@@ -88,9 +105,13 @@ All constants (region, magnitude threshold, cell size, time split, random seed) 
 | `14_hybrid.py` | ETAS recalibration and ETAS + machine learning hybrids, fitted on validation | `results/hybrid_results.csv` |
 | `15_case_study_extended.py` | Weekly map sequence, all M ≥ 6 mainshocks of the test period, aftershock tracking | `results/kahramanmaras_extended.csv` |
 | `16_catalog_homogeneity.py` | MD → ML magnitude change and sensitivity of the results to it | `results/homogeneity_results.csv` |
+| `17_walk_forward.py` | Yearly refitting 2010–2026 (walk-forward evaluation) | `results/walk_forward_results.csv` |
+| `18_neural.py` | Neural networks on features and on raw 52-week sequences | `results/neural_results.csv` |
+| `19_synthetic_catalog.py` | Same pipeline on catalogs simulated from the fitted ETAS model | `results/synthetic_results.csv` |
+| `20_california.py` | Same pipeline on the Californian ANSS catalog | `results/california_results.csv` |
 
 Modules: `evaluation.py` (time split, climatology, metrics), `models.py` (model
-definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `metrics_extra.py`
+definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simulation.py` (ETAS catalog simulation), `metrics_extra.py`
 (Molchan, information gain, block bootstrap), `features_extra.py` (extra features).
 
 ## Data

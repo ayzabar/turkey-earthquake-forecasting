@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the whole pipeline (about 20 minutes). Skips the download if the raw data already exists.
+# Runs the whole pipeline (about 22 minutes). Skips the download if the raw data already exists.
 set -euo pipefail
 cd "$(dirname "$0")/src"
 PY=../.venv/bin/python
@@ -29,5 +29,10 @@ $PY 17_walk_forward.py
 $PY 18_neural.py
 $PY 19_synthetic_catalog.py
 $PY 20_california.py               # ETAS rows are reused; add --etas to refit (~15 min, ~9 GB RAM)
-$PY 11_evaluation_extended.py      # again, so that the hybrid and neural forecasts are included
+# Stage 4: CSEP consistency tests, error analysis, cell clustering
+# (21_forecast_now.py issues live forecasts and is run by hand; see forecasts/README.md)
+$PY 22_csep_tests.py
+$PY 23_error_analysis.py
+$PY 24_cell_clustering.py
+$PY 11_evaluation_extended.py      # again, so that the hybrid, neural and clustering forecasts are included
 $PY -m pytest -q

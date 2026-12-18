@@ -1,0 +1,110 @@
+{
+  "week_start_utc": "2026-12-14 00:00:00",
+  "week_end_utc": "2026-12-21 00:00:00",
+  "target": "at least one M >= 4.0 event (EMSC) in the 1x1 degree cell during [week_start, week_end)",
+  "prospective": false,
+  "issue_time_utc": "2026-12-18 06:24:56",
+  "data_cutoff_utc": "2026-12-14 00:00:00",
+  "hours_without_data_before_t": 0.0,
+  "last_event_time_utc": "2026-12-13 23:08:22.040000",
+  "n_events_used": 230616,
+  "catalog_source": "catalog_clean + EMSC download",
+  "n_cells": 136,
+  "n_training_rows": 155720,
+  "training_weeks": [
+    "2005-01-03",
+    "2026-12-07"
+  ],
+  "primary_model": "Logistic regression",
+  "hyperparameters": {
+    "Logistic regression": {
+      "C": 0.1
+    },
+    "Gradient boosting": {
+      "n_estimators": 600,
+      "learning_rate": 0.02,
+      "num_leaves": 2,
+      "min_child_samples": 500,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8
+    }
+  },
+  "expected_positive_cells": {
+    "Climatology": 2.026,
+    "Logistic regression": 1.746,
+    "Gradient boosting": 1.716
+  },
+  "top10_logistic_regression": [
+    {
+      "rank": 1,
+      "cell": 1,
+      "lat_center": 35.5,
+      "lon_center": 26.5,
+      "p": 0.0745
+    },
+    {
+      "rank": 2,
+      "cell": 51,
+      "lat_center": 37.5,
+      "lon_center": 36.5,
+      "p": 0.064
+    },
+    {
+      "rank": 3,
+      "cell": 73,
+      "lat_center": 38.5,
+      "lon_center": 38.5,
+      "p": 0.0633
+    },
+    {
+      "rank": 4,
+      "cell": 79,
+      "lat_center": 38.5,
+      "lon_center": 44.5,
+      "p": 0.0624
+    },
+    {
+      "rank": 5,
+      "cell": 21,
+      "lat_center": 36.5,
+      "lon_center": 26.5,
+      "p": 0.0517
+    },
+    {
+      "rank": 6,
+      "cell": 2,
+      "lat_center": 35.5,
+      "lon_center": 27.5,
+      "p": 0.0492
+    },
+    {
+      "rank": 7,
+      "cell": 20,
+      "lat_center": 36.5,
+      "lon_center": 25.5,
+      "p": 0.048
+    },
+    {
+      "rank": 8,
+      "cell": 42,
+      "lat_center": 37.5,
+      "lon_center": 27.5,
+      "p": 0.0416
+    },
+    {
+      "rank": 9,
+      "cell": 72,
+      "lat_center": 38.5,
+      "lon_center": 37.5,
+      "p": 0.0408
+    },
+    {
+      "rank": 10,
+      "cell": 83,
+      "lat_center": 39.5,
+      "lon_center": 28.5,
+      "p": 0.0403
+    }
+  ],
+  "code_commit": "f460496"
+}

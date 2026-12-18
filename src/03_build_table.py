@@ -72,11 +72,13 @@ def neighbour_sum(a):
     return total - a
 
 
-def build_table(df: pd.DataFrame, active_cells=None) -> pd.DataFrame:
+def build_table(df: pd.DataFrame, active_cells=None, end=None) -> pd.DataFrame:
     """Cell x week table with features and target. active_cells: optional list of cell ids
-    to keep (default: cells with an M >= TARGET_MAG event before TEST_START in df)."""
+    to keep (default: cells with an M >= TARGET_MAG event before TEST_START in df).
+    end: optional end of the data (exclusive, default DOWNLOAD_END); the last week is the
+    last Monday t with t + HORIZON_DAYS <= end. Features of week t never depend on end."""
     origin = pd.Timestamp(HISTORY_START)
-    end = pd.Timestamp(DOWNLOAD_END)
+    end = pd.Timestamp(DOWNLOAD_END if end is None else end)
     n_days = (end - origin).days
     df = assign_cells(df[(df.time >= origin) & (df.time < end)])
     count_mc, count_target, max_mag = daily_arrays(df, origin, n_days)

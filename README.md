@@ -60,12 +60,39 @@ frozen on the validation period (2016–2019) before the test period was evaluat
    cell with an M ≥ 4 event has a 9.3 times higher chance of another one the next week;
    in catalogs simulated from the fitted ETAS parameters only about 4 times. ETAS still
    forecasts well on real data because it conditions on the observed history.
+7. **Standard CSEP tests agree, and show where the forecasts are imperfect.** With the
+   consistency tests used by the Collaboratory for the Study of Earthquake Predictability,
+   every model beats climatology by 0.93–1.02 bits per event (T-test; same verdict as the
+   block bootstrap in all 19 model pairs). ETAS and the uncalibrated models forecast too
+   few events (905 observed, 655–731 expected); the models recalibrated on 2016–2019 get
+   the total right. The likelihood test rejects every model, because real clustering is
+   stronger than the independence these tests assume (`results/csep_results.csv`).
+8. **The skill is concentrated in a few sequences, and the misses are quiet-cell
+   mainshocks.** Five cells (Kahramanmaraş, Malatya, Sındırgı, Elbistan, Santorini) give
+   62% of the Brier improvement. With an alarm in the top 10% of cell-weeks (threshold set
+   on validation), 61% of test M ≥ 4 weeks are caught: 84% of aftershock weeks but 36% of
+   mainshock weeks. 79% of the misses contain a mainshock and 76% occur in cells with no
+   M ≥ 3.2 event in the previous 30 days; for such quiet-cell mainshocks the model ranks
+   worse than climatology (`results/error_analysis_alarm.csv`).
+9. **Unsupervised regimes do not improve the forecast.** k-means on training-period cell
+   profiles finds three regimes (quiet, bursty/aftershock-dominated, deep subduction arcs;
+   K chosen by silhouette). One logistic regression per regime is no better than a single
+   model (test BSS 0.0974 vs 0.0979, difference [−0.002, 0.001]), and adding the regime as
+   a feature is worse (`results/clustering_results.csv`).
 
 **Caveats.** About half of the test skill comes from 2023 (the Kahramanmaraş sequence);
 without 2023 the logistic regression BSS is 0.063, and it is positive in every test year.
 The EMSC catalog changes its dominant magnitude type from MD to ML around 2011, which
 shifts small magnitudes. This explains most of the models' under-forecasting on the test
 period but changes none of the conclusions above (`results/homogeneity_results.csv`).
+
+## Live forecasts
+
+`src/21_forecast_now.py` downloads the latest EMSC events and issues the forecast for an
+upcoming week with the same features and frozen hyperparameters (tests check that its
+features equal the evaluated table exactly). Forecasts are committed to `forecasts/`
+before the week starts and scored after it ends; see `forecasts/README.md`. One or two
+weeks demonstrate that the system runs live; they are not a statistical test.
 
 ## Setup
 
@@ -80,8 +107,9 @@ uv pip install --python .venv/bin/python -r requirements.txt
 ./run.sh
 ```
 
-runs everything (about 20 minutes; the raw catalogs are downloaded on the first run).
-Tests (feature leakage, metrics, split, declustering, ETAS, ETAS simulation, extra features):
+runs everything (about 22 minutes; the raw catalogs are downloaded on the first run).
+Tests (feature leakage, metrics, split, declustering, ETAS, ETAS simulation, extra features,
+live-forecast consistency, CSEP tests):
 `cd src && ../.venv/bin/python -m pytest -q`
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
@@ -109,10 +137,15 @@ All constants (region, magnitude threshold, cell size, time split, random seed) 
 | `18_neural.py` | Neural networks on features and on raw 52-week sequences | `results/neural_results.csv` |
 | `19_synthetic_catalog.py` | Same pipeline on catalogs simulated from the fitted ETAS model | `results/synthetic_results.csv` |
 | `20_california.py` | Same pipeline on the Californian ANSS catalog | `results/california_results.csv` |
+| `21_forecast_now.py` | Live forecast for an upcoming week and its evaluation (run by hand) | `forecasts/` |
+| `22_csep_tests.py` | CSEP N-, L-, S-, T- and W-tests on the test period | `results/csep_results.csv` |
+| `23_error_analysis.py` | Skill map per cell; hits, misses and false alarms; rank of positive cells | `results/error_analysis_*.csv` |
+| `24_cell_clustering.py` | k-means regimes of cells and per-regime models | `results/clustering_results.csv` |
 
 Modules: `evaluation.py` (time split, climatology, metrics), `models.py` (model
 definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simulation.py` (ETAS catalog simulation), `metrics_extra.py`
-(Molchan, information gain, block bootstrap), `features_extra.py` (extra features).
+(Molchan, information gain, block bootstrap), `features_extra.py` (extra features), `csep.py`
+(CSEP consistency and comparison tests).
 
 ## Data
 
@@ -151,3 +184,6 @@ definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simul
 - Magnitude types (MD, ML, mb, Mw) are treated as one scale; see `16_catalog_homogeneity.py`.
 - The test period is dominated by one sequence (Kahramanmaraş 2023), and there are only 15
   M ≥ 6 mainshocks in it.
+- The set of active cells uses events up to 2019, so during model selection (fit on
+  2005–2015) it already reflects the validation years; it never uses the test period.
+- Seismic regimes are not stable: most of the Kahramanmaraş cells were quiet in 2005–2015.

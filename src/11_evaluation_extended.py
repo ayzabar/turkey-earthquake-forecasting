@@ -276,15 +276,23 @@ def plot_molchan(y, fc: dict, path, title: str):
     plt.close(fig)
 
 
+REF_PAIR_MODEL = "Logistic regression"
+
+
 def plot_bootstrap(ci: pd.DataFrame, path, years: str):
     sub = ci[(ci.period == "test") & (ci.block_weeks == MAIN_BLOCK) & (ci.metric == "bss")]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 7.5),
+    fig, axes = plt.subplots(2, 2, figsize=(12, 9.5),
                              gridspec_kw={"width_ratios": [1, 1.25]})
     for row, (scenario, (_, label)) in enumerate(SCENARIOS.items()):
         s = sub[sub.scenario == scenario]
         for col, kind in enumerate(["model", "difference"]):
             ax = axes[row, col]
-            d = s[s.kind == kind].iloc[::-1]
+            d = s[s.kind == kind]
+            if kind == "difference":
+                # Only pairs with logistic regression (the main model) are drawn, so that the
+                # panel stays readable; all pairs are in results/bootstrap_ci.csv.
+                d = d[d.name.str.contains(REF_PAIR_MODEL) & ~d.name.str.contains("Climatology")]
+            d = d.iloc[::-1]
             ypos = np.arange(len(d))
             err = np.vstack([d.estimate - d.ci_low, d.ci_high - d.estimate])
             names = list(d.name)
@@ -304,7 +312,8 @@ def plot_bootstrap(ci: pd.DataFrame, path, years: str):
             if kind == "difference":
                 lo, hi = d.ci_low.min(), d.ci_high.max()
                 ax.set_xlim(min(lo, 0) - 0.1 * (hi - lo), hi + 0.55 * (hi - lo))
-                ax.set_title(f"{label}\npaired BSS differences (95% CI)", fontsize=10)
+                ax.set_title(f"{label}\npaired BSS differences with logistic regression (95% CI)",
+                             fontsize=10)
             else:
                 ax.set_title(f"{label}\nBSS vs climatology (95% CI)", fontsize=10)
             if row == 1:

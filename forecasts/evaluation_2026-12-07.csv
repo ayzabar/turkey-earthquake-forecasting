@@ -1,0 +1,4 @@
+week,model,brier,bss_vs_climatology,log_likelihood,observed_positive_cells,expected_positive_cells,n_cells,primary,prospective_forecast,evaluated_utc
+2026-12-07,Climatology,0.0144706,0,-9.88017,2,2.02622,136,False,False,2026-12-18 06:24:52
+2026-12-07,Logistic regression,0.0142978,0.0119454,-9.45824,2,1.70757,136,True,False,2026-12-18 06:24:52
+2026-12-07,Gradient boosting,0.0144041,0.00459316,-9.76528,2,1.76026,136,False,False,2026-12-18 06:24:52

@@ -59,6 +59,7 @@ import pandas as pd
 from config import (CELL_DEG, FIGURES_DIR, HISTORY_START, HORIZON_DAYS, PROCESSED_DIR,
                     REGION, RESULTS_DIR, ROOT, TARGET_MAG, TRAIN_START)
 from evaluation import FEATURES, brier, fit_climatology, predict_climatology
+from magnitude_scaling import scale_probability
 from models import gradient_boosting, logistic_regression, predict
 
 
@@ -83,6 +84,11 @@ MODEL_KEYS = {"Climatology": "p_climatology", "Logistic regression": "p_logistic
               "Gradient boosting": "p_gradient_boosting"}
 BUILDERS = {"Logistic regression": logistic_regression, "Gradient boosting": gradient_boosting}
 N_TOP = 10
+# Secondary, indicative output: P(M >= 5) by Gutenberg-Richter scaling of P(M >= 4).
+# b = 1.0 is the only value with which every model passes the validation (2016-2019)
+# N-test for M >= 5; see 26_large_magnitude.py and results/large_magnitude_b_value.csv.
+B_VALUE_M5 = 1.0
+M5 = 5.0
 
 
 # ----------------------------------------------------------------------------------
@@ -302,6 +308,8 @@ def cmd_forecast(week: pd.Timestamp, retrospective: bool, offline: bool, out_dir
         out[MODEL_KEYS[name]] = predict(model, rows)
     out["rank_logistic_regression"] = out.p_logistic_regression.rank(
         ascending=False, method="min").astype(int)
+    for key in MODEL_KEYS.values():
+        out[key.replace("p_", "p5_", 1)] = scale_probability(out[key], B_VALUE_M5, M5)
     out = pd.concat([out, rows[FEATURES]], axis=1)
 
     fc_dir, fig_dir = output_dirs(out_dir)
@@ -333,6 +341,11 @@ def cmd_forecast(week: pd.Timestamp, retrospective: bool, offline: bool, out_dir
         "hyperparameters": params,
         "expected_positive_cells": {name: round(float(out[key].sum()), 3)
                                     for name, key in MODEL_KEYS.items()},
+        "expected_positive_cells_m5": {name: round(float(out[key.replace("p_", "p5_", 1)].sum()), 3)
+                                       for name, key in MODEL_KEYS.items()},
+        "p5_note": (f"P(M >= {M5}) = Gutenberg-Richter scaling of P(M >= {TARGET_MAG}) with "
+                    f"b = {B_VALUE_M5}; indicative only and not scored: in 2020-2026 the "
+                    "number of M >= 5 cell-weeks was 1.3-1.5 times the forecast"),
         "top10_logistic_regression": [
             {"rank": int(r.rank_logistic_regression), "cell": int(r.cell),
              "lat_center": float(r.lat_center), "lon_center": float(r.lon_center),

@@ -41,6 +41,11 @@ The git commit time of a forecast file is the proof that it was published in adv
 weekly rate) is the reference; gradient boosting is reported as a secondary model. This
 choice is fixed before the week starts and is not changed after seeing the outcome.
 
+The forecast file also has `p5_*` columns: P(M >= 5), obtained from each P(M >= 4) with the
+Gutenberg-Richter law (b = 1.0, the value with which all models pass the 2016-2019
+count test; see `src/26_large_magnitude.py`). They are indicative only and are not
+scored: in 2020-2026 the number of M >= 5 cell-weeks was 1.3-1.5 times the forecast.
+
 ## How it is scored
 
 At least one day after the week has ended (the catalog needs time to settle), run

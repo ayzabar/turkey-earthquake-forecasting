@@ -3,12 +3,12 @@
   "week_end_utc": "2026-12-14 00:00:00",
   "target": "at least one M >= 4.0 event (EMSC) in the 1x1 degree cell during [week_start, week_end)",
   "prospective": false,
-  "issue_time_utc": "2026-12-18 06:24:46",
+  "issue_time_utc": "2026-12-18 17:31:43",
   "data_cutoff_utc": "2026-12-07 00:00:00",
   "hours_without_data_before_t": 0.0,
   "last_event_time_utc": "2026-12-06 23:36:15.640000",
   "n_events_used": 230485,
-  "catalog_source": "catalog_clean + EMSC download",
+  "catalog_source": "offline file",
   "n_cells": 136,
   "n_training_rows": 155584,
   "training_weeks": [
@@ -34,6 +34,12 @@
     "Logistic regression": 1.708,
     "Gradient boosting": 1.76
   },
+  "expected_positive_cells_m5": {
+    "Climatology": 0.206,
+    "Logistic regression": 0.173,
+    "Gradient boosting": 0.178
+  },
+  "p5_note": "P(M >= 5.0) = Gutenberg-Richter scaling of P(M >= 4.0) with b = 1.0; indicative only and not scored: in 2020-2026 the number of M >= 5 cell-weeks was 1.3-1.5 times the forecast",
   "top10_logistic_regression": [
     {
       "rank": 1,
@@ -106,5 +112,5 @@
       "p": 0.0397
     }
   ],
-  "code_commit": "f460496"
+  "code_commit": "6244637"
 }

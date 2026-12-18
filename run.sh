@@ -29,10 +29,12 @@ $PY 17_walk_forward.py
 $PY 18_neural.py
 $PY 19_synthetic_catalog.py
 $PY 20_california.py               # ETAS rows are reused; add --etas to refit (~15 min, ~9 GB RAM)
-# Stage 4: CSEP consistency tests, error analysis, cell clustering
+# Stage 4: CSEP tests, error analysis, cell clustering, quiet-cell floor, large magnitudes
 # (21_forecast_now.py issues live forecasts and is run by hand; see forecasts/README.md)
 $PY 22_csep_tests.py
 $PY 23_error_analysis.py
 $PY 24_cell_clustering.py
-$PY 11_evaluation_extended.py      # again, so that the hybrid, neural and clustering forecasts are included
+$PY 25_quiet_cell_floor.py
+$PY 26_large_magnitude.py
+$PY 11_evaluation_extended.py      # again, so that the hybrid, neural, clustering and floor forecasts are included
 $PY -m pytest -q

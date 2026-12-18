@@ -79,6 +79,20 @@ frozen on the validation period (2016–2019) before the test period was evaluat
    K chosen by silhouette). One logistic regression per regime is no better than a single
    model (test BSS 0.0974 vs 0.0979, difference [−0.002, 0.001]), and adding the regime as
    a feature is worse (`results/clustering_results.csv`).
+10. **The quiet-cell weakness is real but hard to fix.** The models rank mainshocks in
+    recently quiet cells below climatology already in 2010–2019, not only in the test
+    period. A floor chosen on 2016–2019 (never below half the climatological probability)
+    gives a small but significant test gain (BSS +0.0005 [0.0001, 0.0009]) and closes only
+    a fifth of the ranking gap. This analysis is post hoc: the weakness was first seen on
+    the test period (`results/quiet_floor_results.csv`).
+11. **Large earthquakes: ranking yes, counts no.** Converting P(M ≥ 4) to P(M ≥ 5) and
+    P(M ≥ 6) with the Gutenberg-Richter law keeps the skill for M ≥ 5 (BSS 0.013
+    [0.002, 0.029], about 1 bit per event) and puts 10 of the 17 M ≥ 6 cell-weeks in the
+    weekly top 10% of cells (climatology: 4). The sudden mainshocks (Kahramanmaraş,
+    Samos, Düzce 2022) are missed. Every model forecasts too few large events in
+    2020–2026, partly because the training-period b-value (1.30) is inflated by the old
+    MD magnitudes; b = 1.0 fits the validation period
+    (`results/large_magnitude_results.csv`).
 
 **Caveats.** About half of the test skill comes from 2023 (the Kahramanmaraş sequence);
 without 2023 the logistic regression BSS is 0.063, and it is positive in every test year.
@@ -109,7 +123,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 runs everything (about 22 minutes; the raw catalogs are downloaded on the first run).
 Tests (feature leakage, metrics, split, declustering, ETAS, ETAS simulation, extra features,
-live-forecast consistency, CSEP tests):
+live-forecast consistency, CSEP tests, magnitude scaling):
 `cd src && ../.venv/bin/python -m pytest -q`
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
@@ -141,11 +155,13 @@ All constants (region, magnitude threshold, cell size, time split, random seed) 
 | `22_csep_tests.py` | CSEP N-, L-, S-, T- and W-tests on the test period | `results/csep_results.csv` |
 | `23_error_analysis.py` | Skill map per cell; hits, misses and false alarms; rank of positive cells | `results/error_analysis_*.csv` |
 | `24_cell_clustering.py` | k-means regimes of cells and per-regime models | `results/clustering_results.csv` |
+| `25_quiet_cell_floor.py` | Quiet-cell weakness before 2020 and a floor fix chosen on validation | `results/quiet_floor_results.csv` |
+| `26_large_magnitude.py` | P(M ≥ 5) and P(M ≥ 6) by Gutenberg-Richter scaling, b-value, evaluation | `results/large_magnitude_results.csv` |
 
 Modules: `evaluation.py` (time split, climatology, metrics), `models.py` (model
 definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simulation.py` (ETAS catalog simulation), `metrics_extra.py`
 (Molchan, information gain, block bootstrap), `features_extra.py` (extra features), `csep.py`
-(CSEP consistency and comparison tests).
+(CSEP consistency and comparison tests), `magnitude_scaling.py` (Gutenberg-Richter scaling).
 
 ## Data
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the whole pipeline (about 22 minutes). Skips the download if the raw data already exists.
+# Runs the whole pipeline (about 24 minutes). Skips the download if the raw data already exists.
 set -euo pipefail
 cd "$(dirname "$0")/src"
 PY=../.venv/bin/python
@@ -37,4 +37,6 @@ $PY 24_cell_clustering.py
 $PY 25_quiet_cell_floor.py
 $PY 26_large_magnitude.py
 $PY 11_evaluation_extended.py      # again, so that the hybrid, neural, clustering and floor forecasts are included
+# Stage 5: replication with the AFAD catalog (skipped if data/raw/afad/afad_catalog.csv is missing)
+$PY 27_afad_replication.py --etas  # ~2 min
 $PY -m pytest -q

@@ -93,6 +93,15 @@ frozen on the validation period (2016–2019) before the test period was evaluat
     2020–2026, partly because the training-period b-value (1.30) is inflated by the old
     MD magnitudes; b = 1.0 fits the validation period
     (`results/large_magnitude_results.csv`).
+12. **The results do not depend on the catalog.** The same frozen recipe on the AFAD
+    catalog (Turkey's national agency, 49,970 events) gives test BSS 0.097 [0.060, 0.137]
+    for logistic regression, 0.096 for gradient boosting and 0.092 for ETAS, and no skill
+    for mainshocks (|BSS| <= 0.002). Forecasts trained on one catalog keep their skill when
+    scored against the other catalog's earthquakes (EMSC models on AFAD labels: 0.097;
+    AFAD models on EMSC labels: 0.092). Before 2010 AFAD has only about half of EMSC's
+    M >= 4 events: of the EMSC M >= 4 events in 2000-2009, 31% are missing from AFAD
+    (mostly Aegean and eastern border events) and 23% are below M 4 in AFAD; this weak
+    early period does not change the result (`results/afad_results.csv`).
 
 **Caveats.** About half of the test skill comes from 2023 (the Kahramanmaraş sequence);
 without 2023 the logistic regression BSS is 0.063, and it is positive in every test year.
@@ -121,9 +130,9 @@ uv pip install --python .venv/bin/python -r requirements.txt
 ./run.sh
 ```
 
-runs everything (about 22 minutes; the raw catalogs are downloaded on the first run).
+runs everything (about 24 minutes; the raw catalogs are downloaded on the first run).
 Tests (feature leakage, metrics, split, declustering, ETAS, ETAS simulation, extra features,
-live-forecast consistency, CSEP tests, magnitude scaling):
+live-forecast consistency, CSEP tests, magnitude scaling, AFAD cleaning and matching):
 `cd src && ../.venv/bin/python -m pytest -q`
 
 All constants (region, magnitude threshold, cell size, time split, random seed) live in
@@ -157,6 +166,7 @@ All constants (region, magnitude threshold, cell size, time split, random seed) 
 | `24_cell_clustering.py` | k-means regimes of cells and per-regime models | `results/clustering_results.csv` |
 | `25_quiet_cell_floor.py` | Quiet-cell weakness before 2020 and a floor fix chosen on validation | `results/quiet_floor_results.csv` |
 | `26_large_magnitude.py` | P(M ≥ 5) and P(M ≥ 6) by Gutenberg-Richter scaling, b-value, evaluation | `results/large_magnitude_results.csv` |
+| `27_afad_replication.py` | AFAD vs EMSC: event matching, magnitude offsets, label agreement, the same pipeline on AFAD, cross-catalog scoring | `results/afad_results.csv` |
 
 Modules: `evaluation.py` (time split, climatology, metrics), `models.py` (model
 definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simulation.py` (ETAS catalog simulation), `metrics_extra.py`
@@ -170,6 +180,11 @@ definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simul
   comparison only: its completeness magnitude for Turkey is 4.2–4.7 after 2009, too high
   for an M ≥ 4 target. AFAD's public API only returns the most recent few days, so it
   cannot be used to rebuild the historical catalog from a script.
+- **AFAD replication (step 27):** the AFAD catalog was exported by hand from the
+  [AFAD event catalog](https://deprem.afad.gov.tr/event-catalog) web interface in 54
+  half-year blocks (2000-01-01 to 2026-12-18 UTC, same region, M >= 3.0, all event types,
+  no country filter); explosions and collapses are removed. The file is not redistributed
+  here; without `data/raw/afad/afad_catalog.csv` step 27 is skipped.
 - **Region:** 35–43°N, 25–45°E. **Period:** 2000 – December 2026.
 - **Magnitude of completeness:** Mc = 3.2 (MAXC + 0.2, checked against b-value stability).
   Feature counts use only events with M ≥ Mc.
@@ -203,3 +218,6 @@ definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simul
 - The set of active cells uses events up to 2019, so during model selection (fit on
   2005–2015) it already reflects the validation years; it never uses the test period.
 - Seismic regimes are not stable: most of the Kahramanmaraş cells were quiet in 2005–2015.
+- EMSC and AFAD are not independent catalogs: since 2010 most EMSC solutions for Turkey
+  share AFAD's origins (30-43% of matched events have exactly the same magnitude), so the
+  AFAD replication tests robustness to catalog processing, not to independent data.

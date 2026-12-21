@@ -64,6 +64,13 @@ positive, and writes:
 - `evaluation_YYYY-MM-DD_events.csv`: the observed M >= 4.0 events;
 - `results/figures/22_evaluation_YYYY-MM-DD.png`: forecast map with the observed epicentres.
 
+## Log of issued forecasts
+
+| Week | Status | Note |
+|---|---|---|
+| 2026-12-07, 2026-12-14 | Retrospective demonstration | Generated offline to test the system |
+| 2026-12-21 | **Retrospective, issued late** | The Sunday issue was missed: the file was produced on Monday 21 December at 05:30 UTC, 5.5 hours after the week started, with `--retrospective` (only events before Monday 00:00 UTC, frozen code and hyperparameters, so it is reproducible). In those 5.5 hours the EMSC catalog had 4 events in the region, none with M >= 3.5. The commit time is therefore not a proof of advance publication for this week. |
+
 ## Honest limitations
 
 - **One or two weeks are a demonstration, not a statistical test.** In a typical week only

@@ -20,7 +20,7 @@ frozen on the validation period (2016–2019) before the test period was evaluat
 | Logistic regression | 0.098 [0.064, 0.133] | 0.828 | 0.221 |
 | Gradient boosting (LightGBM) | 0.095 | 0.828 | 0.213 |
 | ETAS (physics-based) | 0.092 | 0.831 | 0.216 |
-| ETAS, recalibrated on 2016–2019 | 0.099 | 0.831 | 0.216 |
+| ETAS, recalibrated on 2016–2019 | 0.098 | 0.831 | 0.216 |
 | Hybrid: logistic regression features + ETAS | 0.106 | 0.831 | 0.223 |
 | Neural network (MLP) on the same features | 0.080 | 0.827 | 0.221 |
 | Neural network on raw 52-week sequences | 0.069 | 0.825 | 0.204 |

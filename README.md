@@ -221,3 +221,9 @@ definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simul
 - EMSC and AFAD are not independent catalogs: since 2010 most EMSC solutions for Turkey
   share AFAD's origins (30-43% of matched events have exactly the same magnitude), so the
   AFAD replication tests robustness to catalog processing, not to independent data.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The earthquake catalogs are not
+part of this repository and are not covered by it: they are downloaded from their
+providers (EMSC, USGS) and remain subject to those providers' terms.

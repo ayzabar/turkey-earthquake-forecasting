@@ -8,6 +8,18 @@ standard physics-based model (ETAS) on the Turkish earthquake catalog?
 forecasts the probability of at least one M ≥ 4.0 earthquake in the cell within the next
 7 days, using only earthquakes that happened before the forecast time.
 
+**Answer in one line:** where an earthquake sequence will continue can be forecast; when a
+new one will start cannot.
+
+![Weekly forecasts around the 6 February 2023 Kahramanmaraş earthquakes](results/figures/16_kahramanmaras_map_sequence.png)
+
+*Weekly forecasts of the logistic regression around the 6 February 2023 earthquakes. Before
+the mainshock its cell had an ordinary 1.6%; one week later it had 85%.*
+
+**Contents:** [Main findings](#main-findings) · [Live forecasts](#live-forecasts) ·
+[Repository structure](#repository-structure) · [Setup](#setup) · [Running](#running) ·
+[Data](#data) · [Evaluation design](#evaluation-design) · [Limitations](#limitations)
+
 ## Main findings
 
 Test period 2020 – December 2026 (49,232 cell-weeks, 1.84% positive). All models were
@@ -24,6 +36,11 @@ frozen on the validation period (2016–2019) before the test period was evaluat
 | Hybrid: logistic regression features + ETAS | 0.106 | 0.831 | 0.223 |
 | Neural network (MLP) on the same features | 0.080 | 0.827 | 0.221 |
 | Neural network on raw 52-week sequences | 0.069 | 0.825 | 0.204 |
+
+![Skill for all earthquakes and for mainshocks only](results/figures/14_robustness.png)
+
+*Left: skill on all M ≥ 4 earthquakes, also with other thresholds, cell sizes and windows.
+Right: the same models when only mainshocks count. The skill disappears.*
 
 1. **There is a predictable part, and it is clustering.** Every model that uses recent
    seismicity beats climatology clearly (about 0.95 bits of information gain per event).
@@ -113,11 +130,28 @@ period but changes none of the conclusions above (`results/homogeneity_results.c
 
 `src/21_forecast_now.py` downloads the latest EMSC events and issues the forecast for an
 upcoming week with the same features and frozen hyperparameters (tests check that its
-features equal the evaluated table exactly). Forecasts are committed to `forecasts/`
-before the week starts and scored after it ends; see `forecasts/README.md`. One or two
+features equal the evaluated table exactly). A forecast counts as
+prospective only if it is committed to `forecasts/` before the week starts; it is scored
+after the week ends. The files issued so far (weeks of 7, 14 and 21 December 2026) are
+retrospective and labelled as such; see the log in `forecasts/README.md`. One or two
 weeks demonstrate that the system runs live; they are not a statistical test.
 
+## Repository structure
+
+```
+├── run.sh              runs the whole pipeline in order
+├── requirements.txt    Python packages (exact versions used for the results)
+├── src/                numbered pipeline scripts (01–28), shared modules, tests (test_*.py)
+│   └── config.py       all constants: region, threshold, cell size, time split, seed
+├── results/            result tables (CSV, JSON)
+│   └── figures/        figures, numbered by topic
+├── forecasts/          weekly live forecasts, their scores and the issue log
+└── data/               raw and processed catalogs (created by the scripts, not in git)
+```
+
 ## Setup
+
+Python 3.12 and [uv](https://docs.astral.sh/uv/) are needed.
 
 ```bash
 uv venv --python 3.12 .venv

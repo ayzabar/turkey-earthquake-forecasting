@@ -1,8 +1,9 @@
-# Prospective forecasts
+# Live forecasts
 
 Everything else in this repository is retrospective: the models were evaluated on past
-data. This folder holds forecasts that were issued **before** the week they forecast.
-The git commit time of a forecast file is the proof that it was published in advance.
+data. This folder is for forecasts issued **before** the week they forecast. The git commit
+time of a forecast file is the proof that it was published in advance. Files that were
+produced later are labelled retrospective in the log below.
 
 ## What is forecast
 
@@ -90,4 +91,5 @@ positive, and writes:
 
 Files whose JSON says `"prospective": false` were produced with `--retrospective` after the
 week had started. They use only events before t, but they were not published in advance;
-they exist to test the code on real data (2026-12-07 and 2026-12-14).
+the first two (2026-12-07 and 2026-12-14) exist to test the code on real data, and
+2026-12-21 was issued late (see the log).

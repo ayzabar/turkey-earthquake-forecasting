@@ -1,18 +1,10 @@
 # Data (reproducible with src/01_download_data.py)
 data/
 
-# Environment
+# Python
 .venv/
 __pycache__/
 .pytest_cache/
+
+# macOS
 .DS_Store
-
-# Personal notes and reference material (not part of the repository)
-notlar/
-papers/
-PROJE_TANIMI.md
-proje_makaleleri.md
-
-# Personal tooling and logs
-araclar/
-ajan_loglari/

@@ -5,8 +5,9 @@ Run:  .venv/bin/python -m pytest src/test_metrics.py -q
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.metrics import f1_score, precision_score, recall_score
 
-from evaluation import brier, brier_skill, fit_climatology, time_split
+from evaluation import brier, brier_skill, fit_climatology, threshold_metrics, time_split
 
 Y = np.array([0, 0, 1, 0, 1, 0, 0, 0])
 REF = np.full(len(Y), Y.mean())
@@ -36,3 +37,24 @@ def test_time_split_has_no_overlap():
     h = pd.Timedelta(days=7)
     assert (train.week + h).max() <= valid.week.min()
     assert (valid.week + h).max() <= test.week.min()
+
+
+def test_threshold_metrics_by_hand():
+    p = np.array([0.9, 0.1, 0.8, 0.2, 0.3, 0.1, 0.6, 0.1])   # alarms at 0.5: rows 0, 2, 6
+    m = threshold_metrics(Y, p, 0.5)
+    assert (m["TP"], m["FP"], m["FN"], m["TN"]) == (1, 2, 1, 4)
+    assert m["precision"] == pytest.approx(1 / 3)
+    assert m["recall"] == pytest.approx(1 / 2)
+    assert m["f1"] == pytest.approx(2 * (1 / 3) * (1 / 2) / (1 / 3 + 1 / 2))
+    assert m["accuracy"] == pytest.approx(5 / 8)
+
+
+def test_threshold_metrics_agree_with_sklearn_and_handle_no_alarm():
+    rng = np.random.default_rng(0)
+    y, p = rng.random(500) < 0.1, rng.random(500)
+    m = threshold_metrics(y, p, 0.4)
+    assert m["precision"] == pytest.approx(precision_score(y, p >= 0.4))
+    assert m["recall"] == pytest.approx(recall_score(y, p >= 0.4))
+    assert m["f1"] == pytest.approx(f1_score(y, p >= 0.4))
+    none = threshold_metrics(y, p, 2.0)
+    assert none["alarms"] == 0 and np.isnan(none["precision"]) and none["f1"] == 0

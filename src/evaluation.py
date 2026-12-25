@@ -4,7 +4,7 @@ Main metric: Brier skill score (BSS) against the climatology forecast.
   Brier score  BS  = mean((p - y)^2)            lower is better, 0 is perfect
   Skill score  BSS = 1 - BS_model / BS_ref      0 = as good as the reference, 1 = perfect,
                                                 < 0 = worse than the reference
-Accuracy is deliberately not reported: with ~1.5% positives, always predicting
+Accuracy is deliberately not used to compare models: with ~1.5% positives, always predicting
 "no earthquake" already gives ~98.5% accuracy.
 """
 import matplotlib
@@ -99,3 +99,22 @@ def fit_climatology(train: pd.DataFrame) -> pd.Series:
 
 def predict_climatology(clim: pd.Series, rows: pd.DataFrame) -> np.ndarray:
     return rows.cell.map(clim).fillna(clim.mean()).to_numpy()
+
+
+def threshold_metrics(y, p, threshold: float) -> dict:
+    """Turns the probabilities into yes/no alarms (p >= threshold) and counts the four cases.
+      precision = TP / (TP + FP)   share of the alarms that were right
+      recall    = TP / (TP + FN)   share of the positive rows that were caught
+      F1        = 2 * precision * recall / (precision + recall) = 2 TP / (2 TP + FP + FN)
+    Precision is undefined (NaN) when there is no alarm."""
+    y = np.asarray(y).astype(bool)
+    alarm = np.asarray(p, float) >= threshold
+    tp, fp = int((alarm & y).sum()), int((alarm & ~y).sum())
+    fn, tn = int((~alarm & y).sum()), int((~alarm & ~y).sum())
+    return {
+        "threshold": threshold, "alarms": tp + fp, "TP": tp, "FP": fp, "FN": fn, "TN": tn,
+        "precision": tp / (tp + fp) if tp + fp else np.nan,
+        "recall": tp / (tp + fn),
+        "f1": 2 * tp / (2 * tp + fp + fn),
+        "accuracy": (tp + tn) / len(y),
+    }

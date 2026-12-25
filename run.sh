@@ -37,6 +37,7 @@ $PY 24_cell_clustering.py
 $PY 25_quiet_cell_floor.py
 $PY 26_large_magnitude.py
 $PY 11_evaluation_extended.py      # again, so that the hybrid, neural, clustering and floor forecasts are included
+$PY 28_threshold_metrics.py       # precision, recall and F1 at several alarm thresholds
 # Stage 5: replication with the AFAD catalog (skipped if data/raw/afad/afad_catalog.csv is missing)
 $PY 27_afad_replication.py --etas  # ~2 min
 $PY -m pytest -q

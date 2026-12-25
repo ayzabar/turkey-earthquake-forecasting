@@ -167,6 +167,7 @@ All constants (region, magnitude threshold, cell size, time split, random seed) 
 | `25_quiet_cell_floor.py` | Quiet-cell weakness before 2020 and a floor fix chosen on validation | `results/quiet_floor_results.csv` |
 | `26_large_magnitude.py` | P(M ≥ 5) and P(M ≥ 6) by Gutenberg-Richter scaling, b-value, evaluation | `results/large_magnitude_results.csv` |
 | `27_afad_replication.py` | AFAD vs EMSC: event matching, magnitude offsets, label agreement, the same pipeline on AFAD, cross-catalog scoring | `results/afad_results.csv` |
+| `28_threshold_metrics.py` | Yes/no alarms at several thresholds: confusion matrix, precision, recall, F1 | `results/threshold_metrics.csv` |
 
 Modules: `evaluation.py` (time split, climatology, metrics), `models.py` (model
 definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simulation.py` (ETAS catalog simulation), `metrics_extra.py`
@@ -180,9 +181,9 @@ definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simul
   comparison only: its completeness magnitude for Turkey is 4.2–4.7 after 2009, too high
   for an M ≥ 4 target. AFAD's public API only returns the most recent few days, so it
   cannot be used to rebuild the historical catalog from a script.
-- **AFAD replication (step 27):** the AFAD catalog was exported by hand from the
-  [AFAD event catalog](https://deprem.afad.gov.tr/event-catalog) web interface in 54
-  half-year blocks (2000-01-01 to 2026-12-18 UTC, same region, M >= 3.0, all event types,
+- **AFAD replication (step 27):** the AFAD catalog was downloaded from the
+  [AFAD event catalog](https://deprem.afad.gov.tr/event-catalog) web interface with a small
+  script that used the author's own browser session, in 54 half-year blocks (2000-01-01 to 2026-12-18 UTC, same region, M >= 3.0, all event types,
   no country filter); explosions and collapses are removed. The file is not redistributed
   here; without `data/raw/afad/afad_catalog.csv` step 27 is skipped.
 - **Region:** 35–43°N, 25–45°E. **Period:** 2000 – December 2026.
@@ -196,7 +197,8 @@ definitions), `declustering.py` (Gardner-Knopoff), `etas.py` (ETAS), `etas_simul
   Hyperparameters are chosen on validation; the test period is used once.
 - **Metrics:** Brier skill score against climatology (main metric), ROC-AUC, PR-AUC,
   reliability diagrams, Molchan diagrams, information gain per event. Accuracy is not
-  reported: a model that always says "no earthquake" scores about 98.5%.
+  used: a model that always says "no earthquake" scores about 98.5%. Precision, recall and
+  F1 depend on the alarm threshold and are reported separately (step 28).
 - **Uncertainty:** block bootstrap over weeks, because aftershock sequences make
   neighbouring weeks dependent.
 - **Leakage:** features use only events strictly before the forecast time; unit tests check

@@ -71,6 +71,7 @@ positive, and writes:
 |---|---|---|
 | 2026-12-07, 2026-12-14 | Retrospective demonstration | Generated offline to test the system |
 | 2026-12-21 | **Retrospective, issued late** | The Sunday issue was missed: the file was produced on Monday 21 December at 05:30 UTC, 5.5 hours after the week started, with `--retrospective` (only events before Monday 00:00 UTC, frozen code and hyperparameters, so it is reproducible). In those 5.5 hours the EMSC catalog had 4 events in the region, none with M >= 3.5. The commit time is therefore not a proof of advance publication for this week. |
+| 2026-12-28 | **Retrospective, issued late** | The Sunday issue was missed again: the file was produced on Monday 28 December at 02:15 UTC, 2.3 hours after the week started, with `--retrospective` (only events before Monday 00:00 UTC, frozen code and hyperparameters). In those 2.3 hours the EMSC catalog already had 7 events in the region, including an M 4.3 at 00:29 UTC in the cell with the highest forecast (35-36 N, 26-27 E). The forecast does not use it, but that cell was already positive when the file was issued, so it must not be counted as a success published in advance. |
 
 ## Honest limitations
 
@@ -92,4 +93,4 @@ positive, and writes:
 Files whose JSON says `"prospective": false` were produced with `--retrospective` after the
 week had started. They use only events before t, but they were not published in advance;
 the first two (2026-12-07 and 2026-12-14) exist to test the code on real data, and
-2026-12-21 was issued late (see the log).
+2026-12-21 and 2026-12-28 were issued late (see the log).

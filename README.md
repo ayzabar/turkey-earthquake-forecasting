@@ -132,7 +132,7 @@ period but changes none of the conclusions above (`results/homogeneity_results.c
 upcoming week with the same features and frozen hyperparameters (tests check that its
 features equal the evaluated table exactly). A forecast counts as
 prospective only if it is committed to `forecasts/` before the week starts; it is scored
-after the week ends. The files issued so far (weeks of 7, 14 and 21 December 2026) are
+after the week ends. The files issued so far (weeks of 7, 14, 21 and 28 December 2026) are
 retrospective and labelled as such; see the log in `forecasts/README.md`. One or two
 weeks demonstrate that the system runs live; they are not a statistical test.
 

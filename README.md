@@ -133,8 +133,10 @@ upcoming week with the same features and frozen hyperparameters (tests check tha
 features equal the evaluated table exactly). A forecast counts as
 prospective only if it is committed to `forecasts/` before the week starts; it is scored
 after the week ends. The files issued so far (weeks of 7, 14, 21 and 28 December 2026) are
-retrospective and labelled as such; see the log in `forecasts/README.md`. One or two
-weeks demonstrate that the system runs live; they are not a statistical test.
+retrospective and labelled as such; see the log in `forecasts/README.md`. In the
+week of 21 December, 2.35 positive cells were expected and 3 observed; the two cells ranked
+first and second both had an M ≥ 5 event (BSS 0.21). One or two weeks demonstrate that the
+system runs live; they are not a statistical test.
 
 ## Repository structure
 

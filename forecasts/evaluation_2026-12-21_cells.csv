@@ -1,0 +1,4 @@
+cell,lat_center,lon_center,n_m4,max_mag,p_climatology,rank_climatology,p_logistic_regression,rank_logistic_regression,p_gradient_boosting,rank_gradient_boosting
+1,35.5,26.5,3,5.4,0.0676032,4,0.298059,1,0.276788,1
+78,38.5,43.5,1,5.3,0.065008,5,0.199299,2,0.198476,2
+81,39.5,26.5,1,4,0.0286759,20,0.0205044,27,0.020788,25
